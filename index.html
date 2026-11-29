@@ -413,7 +413,14 @@ body.tv.tvbgi #bg{display:block!important;background:var(--tvimg) center/cover n
 .tvres .tvx{animation:none;color:#fff;text-shadow:none}
 .tvside.win b{color:#ffd75e}.tvside.win .av.lg{filter:drop-shadow(0 0 18px rgba(255,194,26,.9))}.tvside.los{opacity:.55}
 .tvwn{color:#ffc21a;font:700 clamp(13px,1.4vw,22px) 'Chakra Petch',sans-serif;letter-spacing:.06em}
-.tvteam.ld .av.lg{width:110px;height:110px}
+.tvwall:has(.tvld){grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.tvld{padding:22px 16px;gap:10px;border-top:4px solid var(--amb);background:linear-gradient(180deg,rgba(255,194,26,.12),rgba(255,255,255,.05))}
+.tvld .av.lg{width:110px;height:110px}
+.tvld .tvlk{font:700 clamp(12px,1.2vw,18px) 'Chakra Petch',sans-serif;font-style:normal;letter-spacing:.1em;color:#ffc21a}
+.tvld .tvln{overflow-wrap:anywhere}
+.tvld .tvls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tvld .tvls span{padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.1);color:#dfe6ff;font-size:clamp(12px,1.1vw,17px);white-space:nowrap}
+.tvld .tvls strong{color:#fff;font-family:'Chakra Petch',sans-serif}.tvld .tvls .pt strong{color:#ffc21a}
 .tvvs.idle .tvx{animation:none;color:#fff;text-shadow:none}.tvlive.q{color:#9fb0ee}.tvlive.q::before{background:#9fb0ee;animation:none}
 .tvvs.tvres{background:linear-gradient(115deg,rgba(11,138,69,.42),rgba(255,194,26,.2));border:2px solid rgba(255,194,26,.75);box-shadow:0 0 34px rgba(255,194,26,.2)}
 .tvres .tvvm{color:#8ff0b6}
@@ -466,7 +473,11 @@ body.tv .tvteam.spot{animation:tvfl 1.1s ease-in-out infinite!important;outline:
   .tvside{flex-direction:row;justify-content:center;gap:12px;width:100%}
   .tvside .av.lg,.tvside i.av{width:46px!important;height:46px!important}
   .tvside b{font-size:clamp(15px,4.5vw,19px)}
-  .tvteam.ld .av.lg{width:56px;height:56px}
+  .tvwall:has(.tvld){grid-template-columns:1fr}
+  .tvld{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"lk lk" "lg nm" "lg st";justify-items:start;align-items:center;column-gap:14px;row-gap:4px;text-align:left;padding:12px 14px}
+  .tvld .tvlk{grid-area:lk;font-size:12px}.tvteam.tvld .av.lg{grid-area:lg;width:60px;height:60px}
+  .tvld .tvln{grid-area:nm;font-size:clamp(16px,5vw,20px)}.tvld .tvls{grid-area:st;justify-content:flex-start;gap:6px}
+  .tvld .tvls span{padding:3px 9px;font-size:12px}
   .tvwall{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
   .tvteam{padding:10px 6px}.tvteam .av.lg{width:44px;height:44px}
   .tvst{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
@@ -1176,7 +1187,7 @@ function viewTV(){
   let body='';
   if(kd=='n'){const nx=S.rounds.flat().filter(rdy).sort((a,b)=>(!!b.ok)-(!!a.ok)).slice(ix*2,ix*2+2);body=nx.length?nx.map(tvVs).join(''):nextH()}
   else if(kd=='g')body=tvImg(ix);
-  else if(kd=='ld'){const md=['🥇','🥈','🥉'],c=(x,l)=>`<div class="tvteam ld"><small>${l}</small><i class="av lg">${logo(x.id)}</i><b>${nm(x.id)}</b><small>${x.p} mata · ${x.w} menang ${x.l} kalah</small></div>`;
+  else if(kd=='ld'){const md=['🥇','🥈','🥉'],c=(x,l)=>`<div class="tvteam tvld"><em class="tvlk">${l}</em><i class="av lg">${logo(x.id)}</i><b class="tvln">${nm(x.id)}</b><div class="tvls"><span class="pt"><strong>${x.p}</strong> mata</span><span><strong>${x.w}</strong> menang</span><span><strong>${x.l}</strong> kalah</span></div></div>`;
     body=`<div class="tvwall">${grp()?S.set.gm.map((_,g)=>c(standings(g)[0],'KUMPULAN '+GL(g))).join(''):standings().slice(0,3).map((x,i)=>c(x,md[i]+' TEMPAT '+(i+1))).join('')}</div>`}
   else if(sc=='tm')body=`<div class="tvwall">${S.teams.map(x=>`<div class="tvteam"><i class="av lg">${logo(x.id)}</i><b>${e(x.name)}</b><small>${e(x.cls||'')}</small></div>`).join('')}</div>`;
   else if(sc=='st'){const A=S.rounds.flat().filter(m=>!m.bye),D=A.filter(m=>m.w).length;body=`<div class="tvst">${[[S.teams.length,'Kumpulan'],[D,'Perlawanan selesai'],[A.length-D,'Perlawanan berbaki'],[A.length?Math.round(D/A.length*100):0,'% selesai']].map(([v,l])=>`<div class="tvsc"><b data-to="${v}">0</b><span>${l}</span></div>`).join('')}</div><div class="tvbar"><i style="width:${A.length?D/A.length*100:0}%"></i></div>`}
