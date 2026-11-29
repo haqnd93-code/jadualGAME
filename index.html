@@ -685,6 +685,31 @@ const isLg=m=>pts()||m.g!=null,GL=g=>String.fromCharCode(65+g);
 const gcount=()=>S.rounds.filter(rd=>rd.length&&rd[0].g!=null).length;
 function toast(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2200)}
 function seedOrder(n){let o=[1];while(o.length<n){const k=o.length*2+1;o=o.flatMap(x=>[x,k-x])}return o}
+/* Susunan benih bracket kalah mati: kumpulan yang sama tidak bertemu sebelum Final;
+   Johan kumpulan X diutamakan lawan Naib Johan kumpulan lain (A1 vs B2, B1 vs A2). */
+function koSeeds(gm,G,adv){
+  const tiers=[];for(let k=0;k<adv;k++){const o=[];for(let g=0;g<G;g++)if(gm[g].length>k)o.push(g);tiers.push(o)}
+  const Q=tiers.reduce((a,t)=>a+t.length,0);let size=2;while(size<Q)size*=2;
+  const L=Math.log2(size),so=seedOrder(size),pos=[];so.forEach((r,i)=>pos[r-1]=i);
+  const build=ts=>{const s=[];ts.forEach((t,k)=>t.forEach(g=>s.push([g,k])));return s};
+  const score=ts=>{const s=build(ts);let hard=0,soft=0;
+    for(let i=0;i<Q;i++)for(let j=i+1;j<Q;j++){const r=Math.floor(Math.log2(pos[i]^pos[j]))+1;
+      if(s[i][0]==s[j][0]&&r<L)hard+=1000*(L-r);
+      if(r==1){const a=s[i],b=s[j];
+        if(a[0]==b[0])hard+=1000;
+        else if(a[1]==b[1])soft+=3;
+        else{const w=a[1]<b[1]?a:b,x=a[1]<b[1]?b:a;if(x[0]!=(w[0]^1))soft+=1}}}
+    return hard+soft};
+  const rot=(o,n)=>o.map((_,i)=>o[(i+n)%o.length]);
+  const sw=o=>{const r=o.slice();for(let i=0;i+1<r.length;i+=2)[r[i],r[i+1]]=[r[i+1],r[i]];return r};
+  const cand=[];
+  for(let n=0;n<G;n++)for(const f of [x=>x,sw,x=>x.slice().reverse()])
+    cand.push(tiers.map((t,k)=>k==0?t:f(rot(t,n*(k==1?1:k)))));
+  let best=null,bs=1e9;for(const c of cand){const v=score(c);if(v<bs){bs=v;best=c}}
+  /* cari lagi (tentu, bukan rawak) jika masih ada pertembungan kumpulan sama */
+  if(bs>=1000){let x=12345;const rnd=()=>(x=(x*1103515245+12345)&0x7fffffff)/0x7fffffff;
+    for(let it=0;it<4000&&bs>=1000;it++){const c=tiers.map((t,k)=>{if(k==0)return t;const a=t.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a});const v=score(c);if(v<bs){bs=v;best=c}}}
+  return build(best)}
 function rname(r){if(pts())return 'PUSINGAN '+(r+1);if(grp()&&r<gcount())return 'PUSINGAN KUMPULAN '+(r+1);const R=S.rounds.length,d=R-r;return d==1?'FINAL':d==2?'SEPARUH AKHIR':d==3?'SUKU AKHIR':grp()?'PUSINGAN AWAL':'PUSINGAN '+(r+1)}
 function adv(m,w){m.w=w;const nx=(pts()||m.g!=null)?null:S.rounds[m.r+1];if(nx){const k=nx[m.i>>1];if(m.i%2==0)k.a=w;else k.b=w}}
 function genGrp(t){
@@ -702,8 +727,7 @@ function genGrp(t){
     return out});
   GR=Math.max(...bal.map(x=>x.length));S.rounds=[];
   for(let r=0;r<GR;r++){const ms=[];bal.forEach((rs,g)=>(rs[r]||[]).forEach(([a,b])=>ms.push({r,i:ms.length,g,a,b,w:null,sa:'',sb:'',time:'',bye:false})));S.rounds.push(ms)}
-  const seeds=[],o=Array.from({length:G},(_,g)=>g);
-  for(let k=0;k<adv;k++){(k==0?o:o.map((_,i)=>o[(i+(G>>1))%G])).forEach(g=>{if(gm[g].length>k)seeds.push([g,k])})}
+  const seeds=koSeeds(gm,G,adv);
   const Q=seeds.length;let size=2;while(size<Q)size*=2;
   const sl=seedOrder(size).map(x=>x<=Q?x-1:null),lab=ix=>{const [g,k]=seeds[ix];return (k==0?'Johan ':k==1?'Naib Johan ':'Tempat '+(k+1)+' ')+GL(g)};
   for(let r=0,c=size/2;c>=1;r++,c/=2)S.rounds.push(Array.from({length:c},(_,i)=>({r:GR+r,i,a:null,b:null,w:null,sa:'',sb:'',time:'',bye:false})));
@@ -736,11 +760,12 @@ function slot(m,side){const id=m[side],w=m.w;
   return `<div class="s ${w?(w===id?'w':'l'):''}" onclick="hl('${id}')"><span class="tn"><i class="av lg">${logo(id)}</i>${nm(id)}</span><span>${sc!==''&&!m.bye?e(sc):''}</span></div>`}
 function autoGo(){const i=S.rounds.findIndex(rd=>rd.some(m=>!m.bye&&!m.w));return i<0?S.rounds.length-1:i}
 function curGo(){return S.go==null?autoGo():Math.min(S.go,S.rounds.length-1)}
-function gateInfo(){if(!S.rounds)return null;const g=curGo();if(S.rounds[g].some(m=>!m.bye&&!m.w))return null;let n=g+1;while(n<S.rounds.length&&!S.rounds[n].some(m=>!m.bye))n++;if(n>=S.rounds.length)return null;return {from:g,to:n,cnt:S.rounds[n].filter(m=>!m.bye).length}}
+function gateInfo(){if(!S.rounds||rollOn())return null;const g=curGo();if(S.rounds[g].some(m=>!m.bye&&!m.w))return null;let n=g+1;while(n<S.rounds.length&&!S.rounds[n].some(m=>!m.bye))n++;if(n>=S.rounds.length)return null;return {from:g,to:n,cnt:S.rounds[n].filter(m=>!m.bye).length}}
 async function startRound(){const g=gateInfo();if(!g)return;
   if(!await ask(`${rname(g.from)} sudah selesai.\nMulakan ${rname(g.to)} (${g.cnt} perlawanan)?`))return;
   S.go=g.to;save();render();toast(rname(g.to)+' dimulakan')}
-function rdy(m){if(m.r>curGo())return false;if(m.w||!m.a||!m.b)return false;if(!isLg(m))return true;return !S.rounds.slice(0,m.r).some(rd=>rd.some(x=>!x.w&&(x.a===m.a||x.b===m.a||x.a===m.b||x.b===m.b)))}
+function rollOn(){return !S.set.noRoll}
+function rdy(m){if(m.r>curGo()&&!rollOn())return false;if(m.w||!m.a||!m.b)return false;if(!isLg(m))return true;return !S.rounds.slice(0,m.r).some(rd=>rd.some(x=>!x.w&&(x.a===m.a||x.b===m.a||x.a===m.b||x.b===m.b)))}
 function r1done(){return !!S.rounds&&S.rounds[0].filter(m=>!m.bye).every(m=>m.w)}
 function nxOn(){return !S.set.noNx}
 function numM(){let c=0;S.rounds.forEach(rd=>rd.forEach(m=>{if(!m.bye)m.n=++c}))}
@@ -760,7 +785,7 @@ function nextH(){
   if(!S.rounds)return '';
   const nx=S.rounds.flat().filter(rdy);if(!nx.length){const g=gateInfo();return g?`<div class="bdh"><h2 class="disp">⏳ ${rname(g.from)} selesai</h2><span class="chip">Menunggu ${rname(g.to)} dimulakan</span></div>`:''}
   const on=nxOn();numM();
-  return `<div class="bdh"><h2 class="disp">${on?'▶ Game seterusnya':'Perlawanan sedia bermula'}</h2><span class="chip">${nx.length} perlawanan serentak</span></div><div class="mg big">${nx.map(m=>mcH(m,true)).join('')}</div>`}
+  return `<div class="bdh"><h2 class="disp">${on?'▶ Game seterusnya':'Perlawanan sedia bermula'}</h2><span class="chip">${nx.length} perlawanan serentak</span></div>`+(new Set(nx.map(m=>m.r)).size>1?[...new Set(nx.map(m=>m.r))].map(r=>`<h3 class="gh">${rname(r)}${r>Math.min(...nx.map(x=>x.r))?' <span>🔓 akses awal</span>':''}</h3><div class="mg big">${nx.filter(m=>m.r==r).map(m=>mcH(m,true)).join('')}</div>`).join(''):`<div class="mg big">${nx.map(m=>mcH(m,true)).join('')}</div>`)}
 function setJv(v){jv=v;render()}
 function setJf(v){jf=v;render()}
 function swH(){const o=pts()?[['tbl','🏆 Kedudukan']]:grp()?[['tbl','🏆 Kedudukan'],['br','🌳 Bracket']]:[['br','🌳 Bracket']];
@@ -787,6 +812,7 @@ function listH(){
     h+='</section>'});
   if(!any)h+='<div class="empty">Tiada perlawanan dalam kategori ini</div>';
   return h+'</div>'}
+function toggleRoll(){S.set.noRoll=!S.set.noRoll;save();render();toast(S.set.noRoll?'Akses awal dimatikan: perlu tunggu pusingan sebelumnya selesai':'Akses awal dihidupkan: perlawanan boleh bermula sebaik kedua-dua pasukan sedia')}
 function toggleNx(){S.set.noNx=!S.set.noNx;save();render()}
 function standings(g){
   const ids=g==null?S.teams.map(t=>t.id):S.set.gm[g],all=S.rounds.flat();
@@ -838,7 +864,7 @@ function viewJadual(){
   <div class="stats"><div class="glass stat"><b>${S.teams.length}</b><span>Kumpulan</span></div><div class="glass stat"><b>${S.teams.length*5}</b><span>Pelajar</span></div><div class="glass stat"><b>${done}/${all.length}</b><span>Perlawanan selesai</span></div><div class="glass stat"><b>${S.rounds?S.rounds.length:0}</b><span>Pusingan</span></div></div>`;
   if(!S.rounds)return h+`<div class="glass empty"><h2>Jadual belum dijana</h2><p>${S.teams.length<2?'Daftarkan sekurang-kurangnya 2 kumpulan dahulu.':`${S.teams.length} kumpulan sedia. Jana jadual untuk mula.`}</p>${S.teams.length>=2?'<p class="sub">Sistem pertandingan dan format perlawanan ditetapkan di tab Pendaftaran.</p>':''}<div class="row" style="justify-content:center"><button class="btn pink" onclick="go('daftar')">Daftar kumpulan</button><button class="btn" onclick="gen()" ${S.teams.length<2?'disabled':''}>Jana jadual</button></div></div>`;
   if(ch)h+=`<div class="glass champ"><i class="av lg xl">${logo(ch)}</i><p class="sub">Juara kejohanan ${CATN[CAT].toLowerCase()}</p><h2>🏆 ${nm(ch)}</h2><p class="sub">${tm(ch).members.filter(Boolean).map(e).join(', ')}</p><button class="btn sm pink noprint" style="margin-top:10px" onclick="showPodium()">🎖️ Lihat podium</button></div>`;
-  h+=`<div class="row noprint" style="margin-bottom:10px"><button class="btn sm" onclick="print()">Cetak jadual</button>${canPush?'<span class="chip">🟢 Siaran langsung aktif</span>':''}<button class="btn sm ${S.set.noNx?'':'pink'}" onclick="toggleNx()">⚡ Sorot game seterusnya: ${S.set.noNx?'MATI':'HIDUP'}</button></div>`;
+  h+=`<div class="row noprint" style="margin-bottom:10px"><button class="btn sm" onclick="print()">Cetak jadual</button>${canPush?'<span class="chip">🟢 Siaran langsung aktif</span>':''}<button class="btn sm ${S.set.noNx?'':'pink'}" onclick="toggleNx()">⚡ Sorot game seterusnya: ${S.set.noNx?'MATI':'HIDUP'}</button>${pm()?'':`<button class="btn sm ${rollOn()?'pink':''}" onclick="toggleRoll()">🔓 Akses awal peringkat seterusnya: ${rollOn()?'HIDUP':'MATI'}</button>`}</div>`;
   return h+swH()+bodyH()}
 function viewDaftar(){
   const L=started(),dr=drafts[0],t=dr||(edit?tm(edit):null);
@@ -1248,7 +1274,7 @@ function viewSah(){
   const gt=gateInfo();
   if(gt)h+=`<div class="glass gate"><h2>✅ ${rname(gt.from)} selesai</h2><p class="sub">${gt.cnt} perlawanan ${rname(gt.to)} menunggu pengesahan anda. Selepas disahkan, perlawanan itu disorot untuk semua orang dan senarai pengesahan bertukar kepada pusingan ini.</p><button class="btn pink" onclick="startRound()">▶ Mulakan ${rname(gt.to)}</button></div>`;
   const rl=S.rounds.flat().filter(rdy),any=rl.length>0,cr=any?Math.min(...rl.map(m=>m.r)):-1;
-  const card=(m,c)=>{const k=`${m.r}-${m.i}`,va=SCD['sa'+k]??'',vb=SCD['sb'+k]??'';return `<div class="glass vs ${c?'cur':'nxt open'}"><div class="vh"><span>P${m.n}${m.g!=null?' · Kumpulan '+GL(m.g):''}${c?'':' · '+rname(m.r)}${m.time?' · ⏰ '+e(m.time):''}</span><span class="badge ${c?'cur':'nxt'}">${c?'▶ SEKARANG':'⏭ SETERUSNYA'}</span></div>${okBox(m,k)}<div class="tt"><div><i class="av lg lgv">${logo(m.a)}</i><b>${nm(m.a)}</b><br><input class="sc" type="number" min="0" id="sa${k}" placeholder="0" value="${e(va)}" ${m.ok?'':'disabled'} oninput="SCD['sa${k}']=this.value"></div><span class="x">VS</span><div><i class="av lg lgv">${logo(m.b)}</i><b>${nm(m.b)}</b><br><input class="sc" type="number" min="0" id="sb${k}" placeholder="0" value="${e(vb)}" ${m.ok?'':'disabled'} oninput="SCD['sb${k}']=this.value"></div></div>
+  const card=(m,c)=>{const k=`${m.r}-${m.i}`,va=SCD['sa'+k]??'',vb=SCD['sb'+k]??'';return `<div class="glass vs ${c?'cur':'nxt open'}"><div class="vh"><span>P${m.n}${m.g!=null?' · Kumpulan '+GL(m.g):''}${c?'':' · '+rname(m.r)}${m.time?' · ⏰ '+e(m.time):''}</span><span class="badge ${c?'cur':'nxt'}">${c?'▶ SEKARANG':rollOn()?'🔓 AKSES AWAL':'⏭ SETERUSNYA'}</span></div>${okBox(m,k)}<div class="tt"><div><i class="av lg lgv">${logo(m.a)}</i><b>${nm(m.a)}</b><br><input class="sc" type="number" min="0" id="sa${k}" placeholder="0" value="${e(va)}" ${m.ok?'':'disabled'} oninput="SCD['sa${k}']=this.value"></div><span class="x">VS</span><div><i class="av lg lgv">${logo(m.b)}</i><b>${nm(m.b)}</b><br><input class="sc" type="number" min="0" id="sb${k}" placeholder="0" value="${e(vb)}" ${m.ok?'':'disabled'} oninput="SCD['sb${k}']=this.value"></div></div>
     <label>Masa / gelanggang (pilihan)</label><input id="tm${k}" value="${e(m.time)}" placeholder="cth: 9:00 pagi, Makmal 1" onchange="S.rounds[${m.r}][${m.i}].time=this.value;save()">
     <div class="win"><button class="btn" ${m.ok?'':'disabled'} onclick="win(${m.r},${m.i},'a')">${nm(m.a)} menang</button><button class="btn pink" ${m.ok?'':'disabled'} onclick="win(${m.r},${m.i},'b')">${nm(m.b)} menang</button></div></div>`};
   if(any){
@@ -1256,8 +1282,8 @@ function viewSah(){
     h+=`<div class="rn" style="--rc:var(--ok)">▶ SEKARANG · ${rname(cr)} · ${fmtOf(cr)}<span style="float:right">${dn0}/${all.length} selesai</span></div>`;
     if(now.some(m=>m.g!=null)){const gs=[...new Set(now.map(m=>m.g))].sort((x,y)=>x-y);gs.forEach(g=>{const gl=now.filter(m=>m.g===g),gt=all.filter(m=>m.g===g);h+=`<h3 class="gh">KUMPULAN ${GL(g)}<span>${gt.filter(m=>m.w).length}/${gt.length} selesai</span></h3>`+gl.map(m=>card(m,true)).join('')})}
     else h+=now.map(m=>card(m,true)).join('');
-    if(nxt.length){h+=`<div class="rn">⏭ SETERUSNYA (${nxt.length}) — belum giliran</div>`;
-      nxt.forEach(m=>{const k=`${m.r}-${m.i}`;h+=SO[k]?card(m,false):`<div class="glass team nxrow"><div><span class="n">P${m.n} · ${nm(m.a)} vs ${nm(m.b)}</span><small>${rname(m.r)}${m.g!=null?' · Kumpulan '+GL(m.g):''}${m.time?' · ⏰ '+e(m.time):''}</small></div><button class="btn sm" onclick="SO['${k}']=1;render()">Sahkan awal</button></div>`})}
+    if(nxt.length){h+=`<div class="rn">${rollOn()?'🔓 AKSES AWAL ('+nxt.length+') — kedua-dua pasukan sudah sedia, tidak perlu tunggu pusingan sebelumnya':'⏭ SETERUSNYA ('+nxt.length+') — belum giliran'}</div>`;
+      nxt.forEach(m=>{const k=`${m.r}-${m.i}`;h+=SO[k]||rollOn()?card(m,false):`<div class="glass team nxrow"><div><span class="n">P${m.n} · ${nm(m.a)} vs ${nm(m.b)}</span><small>${rname(m.r)}${m.g!=null?' · Kumpulan '+GL(m.g):''}${m.time?' · ⏰ '+e(m.time):''}</small></div><button class="btn sm" onclick="SO['${k}']=1;render()">Sahkan awal</button></div>`})}
   }
   if(!any&&!ch&&!gt)h+=`<div class="glass empty">Menunggu pusingan sebelumnya selesai.</div>`;
   const dn=S.rounds.flat().filter(m=>m.w&&!m.bye);
@@ -1276,7 +1302,7 @@ async function win(r,i,side){const m=S.rounds[r][i],k=`${r}-${i}`,w=m[side];
   const ea=document.getElementById('sa'+k),eb=document.getElementById('sb'+k),va=ea?ea.value:'',vb=eb?eb.value:'';
   if(va!==''&&vb!==''&&+va!==+vb&&((side=='a')!==(+va>+vb)))return toast('Skor tidak sepadan dengan pemenang yang dipilih');
   numM();const rl=S.rounds.flat().filter(rdy),isCur=rl.length&&m.r==Math.min(...rl.map(x=>x.r));
-  if(!await ask(`${isCur?'':'⚠️ INI BUKAN PERLAWANAN SEKARANG (perlawanan seterusnya).\n'}P${m.n}${m.g!=null?' · Kumpulan '+GL(m.g):''}: ${tm(m.a).name} vs ${tm(m.b).name}${va!==''&&vb!==''?' ('+va+'-'+vb+')':''}\nSahkan ${tm(w).name} menang${isLg(m)?'':' dan mara'}?`))return;
+  if(!await ask(`${isCur||rollOn()?'':'⚠️ INI BUKAN PERLAWANAN SEKARANG (perlawanan seterusnya).\n'}P${m.n}${m.g!=null?' · Kumpulan '+GL(m.g):''}: ${tm(m.a).name} vs ${tm(m.b).name}${va!==''&&vb!==''?' ('+va+'-'+vb+')':''}\nSahkan ${tm(w).name} menang${isLg(m)?'':' dan mara'}?`))return;
   if(m.w||!document.getElementById('sa'+k))return; /* klik dua kali: perlawanan sudah disahkan */
   delete SCD['sa'+k];delete SCD['sb'+k];delete SO[k];
   m.sa=document.getElementById('sa'+k).value;m.sb=document.getElementById('sb'+k).value;
