@@ -97,7 +97,7 @@ label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:12px 
 .leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;font-size:12px;font-weight:500;color:var(--mut)}
 .leg span{display:inline-flex;align-items:center;gap:6px}
 .leg i{width:12px;height:12px;border-radius:4px;display:inline-block;background:var(--rc,var(--ok))}
-.leg .lg i{background:var(--amb)}.leg .ld i{background:var(--ok)}.leg .lw i{background:#c3cce4}
+.leg .lg i{background:var(--amb)}.leg .lgd i{background:var(--ok)}.leg .lw i{background:#c3cce4}
 /* tajuk pusingan */
 .rs{margin-top:26px}
 .rh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -540,6 +540,44 @@ body.v-phone nav{justify-content:flex-start;overflow-x:auto;scrollbar-width:none
 @media(max-width:560px){.metabar{flex-direction:column;align-items:stretch}.metabar .mi{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.metabar .mt{align-self:flex-end;margin-top:-4px}.metabar .mt .gbtn{width:auto}}
 body.v-phone .metabar{flex-direction:column;align-items:stretch}body.v-phone .metabar .mi{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}body.v-phone .metabar .mt{align-self:flex-end}
 @media print{.metabar{box-shadow:none;border:1px solid #999}.metabar .mi b,.metabar .mi small{color:#000}}
+
+/* ===== BRACKET moden (tema esport gelap) ===== */
+.bracket{--ln:rgba(140,165,255,.38);gap:46px;padding:28px 30px 34px;border:1px solid rgba(255,255,255,.1);border-radius:20px;scrollbar-color:#3b4a8f transparent;
+ background-color:#0b1233;background-image:radial-gradient(900px 380px at 0% 0%,rgba(36,87,255,.32),transparent 65%),radial-gradient(800px 380px at 100% 100%,rgba(190,24,93,.26),transparent 65%);box-shadow:0 14px 40px rgba(6,10,31,.45)}
+.bracket::-webkit-scrollbar-thumb{background:#3b4a8f}
+.pair::after{right:-23px;width:23px;border-width:2px}.pair::before{right:-46px;width:23px}
+.pair.fin::before,.pair.fin::after{border-color:#34d58a}
+.col h3{font:700 13px 'Chakra Petch',sans-serif;letter-spacing:.12em;text-transform:uppercase;border-radius:12px;
+ background:linear-gradient(135deg,var(--rc,var(--c1)),color-mix(in srgb,var(--rc,var(--c1)) 55%,#000));box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.col h3 small{letter-spacing:.04em;text-transform:none}
+.bracket .m{background:linear-gradient(180deg,#1a2660,#111a47);border:1px solid rgba(255,255,255,.13);border-left:4px solid var(--rc,var(--c1));border-radius:14px;color:#eef2ff;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.bracket .m:hover{box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.25)}
+.bracket .mh{background:rgba(255,255,255,.06);color:#aab6e0;letter-spacing:.04em}
+.bracket .mh .rdy{color:#8ab4ff}
+.bracket .s{color:#eef2ff}.bracket .s+.s{border-top:1px solid rgba(255,255,255,.09)}
+.bracket .s:hover{background:rgba(255,255,255,.08)}
+.bracket .s.w{background:linear-gradient(90deg,rgba(14,165,90,.6),rgba(14,165,90,.12));color:#fff;font-weight:700}
+.bracket .s.l{color:#7886b8}.bracket .s.t{color:#8c99c8}
+.bracket .s>span:last-child{background:rgba(255,255,255,.12);color:#fff}
+.bracket .s.w>span:last-child{background:#16c172;color:#04210f}
+.bracket .mt{color:#aab6e0;border-top:1px solid rgba(255,255,255,.09)}
+.bracket .m.dn{background:#0e1640;box-shadow:none}.bracket .m.dn .mh{color:#5fe0a0}
+.bracket .m.nx{border-color:var(--amb);border-left-color:var(--amb);background:linear-gradient(110deg,transparent 40%,rgba(255,194,26,.22) 50%,transparent 60%) 0 0/250% 100% no-repeat,linear-gradient(180deg,#2c2610,#141c4a 75%) 0 0/100% 100% no-repeat}
+.bracket .m.nx .mh{background:var(--amb);color:#3d2a00}
+.bracket .m.hl{border-color:#6f9bff;box-shadow:0 0 0 3px rgba(111,155,255,.45)}
+@media print{.bracket{background:#fff!important;box-shadow:none}.bracket .m,.bracket .s,.bracket .mh,.bracket .mt{background:#fff!important;color:#000!important}.pair::before,.pair::after{border-color:#999}}
+
+/* ===== navigasi & tab: kontras tinggi, mudah ditekan ===== */
+nav,body.v-phone nav,body.v-desk nav{background:rgba(10,16,48,.95);border-color:rgba(255,255,255,.12);box-shadow:0 -6px 24px rgba(6,10,31,.4);gap:6px}
+body.v-desk nav{box-shadow:0 6px 24px rgba(6,10,31,.4)}
+nav button{background:rgba(255,255,255,.08);color:#c4cef5;border:1px solid rgba(255,255,255,.1)}
+nav button:hover{background:rgba(255,255,255,.16);color:#fff}
+nav button.on{background:linear-gradient(135deg,#2457ff,#6d28d9);color:#fff;border-color:transparent;box-shadow:0 4px 16px rgba(36,87,255,.55)}
+.seg{gap:6px;padding:6px;background:#0f1a3d;border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 22px rgba(15,26,61,.35)}
+.seg button{background:rgba(255,255,255,.09);color:#c4cef5;border:1px solid rgba(255,255,255,.08);padding:10px 18px}
+.seg button:hover{background:rgba(255,255,255,.18);color:#fff}
+.seg button.on{background:linear-gradient(135deg,#2457ff,#6d28d9);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(36,87,255,.5)}
+.seg.catsw button[data-c=P].on{background:linear-gradient(135deg,#be185d,#9d174d)}
 </style>
 </head>
 <body>
@@ -809,7 +847,7 @@ function r1done(){return !!S.rounds&&S.rounds[0].filter(m=>!m.bye).every(m=>m.w)
 function nxOn(){return !S.set.noNx}
 function numM(){let c=0;S.rounds.forEach(rd=>rd.forEach(m=>{if(!m.bye)m.n=++c}))}
 function rcl(r){if(pts())return 'rc'+(r%4);if(grp()){const g=gcount();return r<g?'rc0':r==S.rounds.length-1?'rcF':r==S.rounds.length-2?'rc1':'rc2'}return r==S.rounds.length-1?'rcF':'rc'+Math.min(r,3)}
-function legH(){let h='<div class="leg">';for(let r=gcount();r<S.rounds.length;r++)h+=`<span class="${rcl(r)}"><i></i>${rname(r)}</span>`;return h+'<span class="lg"><i></i>▶ Game seterusnya</span><span class="ld"><i></i>✔ Selesai</span><span class="lw"><i></i>Menunggu</span></div>'}
+function legH(){let h='<div class="leg">';for(let r=gcount();r<S.rounds.length;r++)h+=`<span class="${rcl(r)}"><i></i>${rname(r)}</span>`;return h+'<span class="lg"><i></i>▶ Game seterusnya</span><span class="lgd"><i></i>✔ Selesai</span><span class="lw"><i></i>Menunggu</span></div>'}
 function lbl(m,side){if(m.ph&&m.ph[side])return m.ph[side];if(m.bye)return 'BYE';const f=m.r>0&&S.rounds[m.r-1][m.i*2+(side=='a'?0:1)];return f&&f.n?'Pemenang P'+f.n:'Menunggu'}
 function fs(m){if(!m.w||m.sa===''||m.sa==null||m.sb===''||m.sb==null)return '';const a=m.w===m.a;return e(a?m.sa:m.sb)+'-'+e(a?m.sb:m.sa)}
 function mcH(m,big){
@@ -1233,7 +1271,7 @@ function brSt(){const c=brCss();return c?` style="${c}"`:''}
 let imOpen={};
 const IM=k=>Object.assign({x:50,y:50,fit:'cover',ov:86,cap:''},(S.set.im&&S.set.im[k])||{});
 const brSrc=()=>(pm()&&pubData&&pubData.br)||brData,hdSrc=()=>(pm()&&pubData&&pubData.hd)||hdData;
-function brCss(){const s=brSrc();if(!s)return '';const m=IM('br'),o=m.ov/100;return `background-image:linear-gradient(rgba(255,255,255,${o}),rgba(255,255,255,${o})),url(${s});background-size:100% 100%,${m.fit};background-position:0 0,${m.x}% ${m.y}%;background-repeat:no-repeat`}
+function brCss(){const s=brSrc();if(!s)return '';const m=IM('br'),o=m.ov/100;return `background-image:linear-gradient(rgba(8,13,40,${o}),rgba(8,13,40,${o})),url(${s});background-size:100% 100%,${m.fit};background-position:0 0,${m.x}% ${m.y}%;background-repeat:no-repeat`}
 function hdCss(s){const m=IM('hd');return `background-color:#13216f;background-image:linear-gradient(180deg,rgba(15,26,61,0) 65%,rgba(15,26,61,.3) 100%),url(${s});background-size:100% 100%,${m.fit};background-position:0 0,${m.x}% ${m.y}%;background-repeat:no-repeat`}
 function imCap(k){const m=IM(k);return m.cap&&(k=='br'?brSrc():hdSrc())?`<p class="imcap">📷 ${e(m.cap)}</p>`:''}
 function imTg(k){imOpen[k]=!imOpen[k];render()}
@@ -1243,7 +1281,7 @@ function imReset(k){if(S.set.im)delete S.set.im[k];save();render();toast('Kedudu
 function imPanel(k){if(pubMode||!imOpen[k]||!(k=='br'?brData:hdData))return '';const m=IM(k);
  const sl=(f,l,mn,mx)=>`<label>${l}: <b id="iv${k}${f}">${m[f]}%</b></label><input type="range" min="${mn}" max="${mx}" value="${m[f]}" oninput="imSet('${k}','${f}',+this.value)">`;
  const pad=[0,50,100].flatMap(y=>[0,50,100].map(x=>`<button class="${m.x==x&&m.y==y?'on':''}" aria-label="Kedudukan ${x}% ${y}%" onclick="imSet('${k}','x',${x});imSet('${k}','y',${y},1)"></button>`)).join('');
- return `<section class="glass pad noprint impanel"><h2>Laras gambar ${k=='br'?'bracket':'header'}</h2><label>Keterangan gambar</label><input maxlength="120" value="${e(m.cap)}" placeholder="cth: Dewan Sekolah, Hari Kejohanan" onchange="imSet('${k}','cap',this.value,1)"><div class="grid2"><div><label>Kedudukan pantas</label><div class="ppad">${pad}</div></div><div>${sl('x','Mendatar',0,100)}${sl('y','Menegak',0,100)}</div></div><label>Saiz gambar</label><div class="seg"><button class="${m.fit=='cover'?'on':''}" onclick="imSet('${k}','fit','cover',1)">Penuhi ruang</button><button class="${m.fit=='contain'?'on':''}" onclick="imSet('${k}','fit','contain',1)">Tunjuk semua</button></div>${k=='br'?sl('ov','Lapisan putih (supaya teks jelas)',0,95):''}<div class="row" style="margin-top:12px"><button class="btn sm pink" onclick="imReset('${k}')">Set semula</button><button class="btn sm" onclick="imTg('${k}')">Siap</button></div></section>`}
+ return `<section class="glass pad noprint impanel"><h2>Laras gambar ${k=='br'?'bracket':'header'}</h2><label>Keterangan gambar</label><input maxlength="120" value="${e(m.cap)}" placeholder="cth: Dewan Sekolah, Hari Kejohanan" onchange="imSet('${k}','cap',this.value,1)"><div class="grid2"><div><label>Kedudukan pantas</label><div class="ppad">${pad}</div></div><div>${sl('x','Mendatar',0,100)}${sl('y','Menegak',0,100)}</div></div><label>Saiz gambar</label><div class="seg"><button class="${m.fit=='cover'?'on':''}" onclick="imSet('${k}','fit','cover',1)">Penuhi ruang</button><button class="${m.fit=='contain'?'on':''}" onclick="imSet('${k}','fit','contain',1)">Tunjuk semua</button></div>${k=='br'?sl('ov','Lapisan gelap (supaya teks jelas)',0,95):''}<div class="row" style="margin-top:12px"><button class="btn sm pink" onclick="imReset('${k}')">Set semula</button><button class="btn sm" onclick="imTg('${k}')">Siap</button></div></section>`}
 function pubOf(){const C={};CATS.forEach(c=>{const x=S.C[c];C[c]={set:x.set,teams:x.teams.map(t=>({id:t.id,name:t.name,cls:t.cls,rid:t.rid,lg:t.lg})),rounds:x.rounds,go:x.go}});return {v:2,C,rej:S.rej||[],since:S.since||0,bo:bgo,bg:bgData.length<200000?bgData:'',hd:hdData.length<350000?hdData:'',br:brData.length<350000?brData:''}}
 let pushPend=false;
 function queuePush(){if(pubMode||!canPush)return;pushPend=true;clearTimeout(pt);pt=setTimeout(pushNow,800)}
