@@ -247,6 +247,14 @@ body.pres #app{zoom:1.2;padding-bottom:24px}body.pres .fsb{opacity:.45}body.pres
 @media(min-width:900px){nav{top:0;bottom:auto;padding:10px 16px;border-top:0;border-bottom:1px solid var(--line);box-shadow:0 4px 20px rgba(15,26,61,.06)}
 nav button{flex:none;min-width:140px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}nav button i{display:inline;font-size:16px}
 body{padding-top:68px;padding-bottom:28px}}
+.stgb{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 14px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#fff4d6,#ffe2e8);border:2px solid #f5b942;color:#5a3a00;font-weight:700;animation:stgp 2.4s ease-in-out infinite}
+.stgb b{font-size:1.05em}.stgb small{font-weight:600;opacity:.85}
+@keyframes stgp{0%,100%{box-shadow:0 0 0 0 rgba(245,185,66,.55)}50%{box-shadow:0 0 0 9px rgba(245,185,66,0)}}
+.stga{text-align:center;max-width:460px}.stga h2{margin:0 0 6px;font-size:1.5em}.stga .bell{font-size:3em;line-height:1;animation:stgr 1s ease-in-out 3}
+.stga ul{list-style:none;padding:0;margin:10px 0 16px;text-align:left}.stga li{padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.05);margin-bottom:5px;font-weight:600}
+@keyframes stgr{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+body.tv .stga{max-width:820px;font-size:1.5em}
+@media(prefers-reduced-motion:reduce){.stgb,.stga .bell{animation:none}}
 @media print{body{background:#fff;padding:0}#bg,nav,.noprint,.fsb{display:none}.glass,.mc,.m,.hero{box-shadow:none;animation:none;background:#fff;color:#000;border:1px solid #999}.hero::before,.hero::after,.mc::before,.mc::after,.m::after{display:none}.hero h1,.hero p{color:#000;text-shadow:none}.mc *,.m *{color:#000!important}.tr,.pill{background:none!important}.rh .bar{display:none}.bracket{box-shadow:none}.col h3{background:#fff;color:#000;border:1px solid #999}.col h3 small{color:#000}}
 
 /* ===== bracket gaya turnamen profesional ===== */
@@ -752,7 +760,7 @@ function gen(){
   S.rounds=[];
   for(let r=0,c=size/2;c>=1;r++,c/=2)S.rounds.push(Array.from({length:c},(_,i)=>({r,i,a:null,b:null,w:null,sa:'',sb:'',time:'',bye:false})));
   S.rounds[0].forEach((m,i)=>{m.a=slots[2*i];m.b=slots[2*i+1];if(!m.a||!m.b){m.bye=true;adv(m,m.a||m.b)}});jv='nx'}
-  S.go=autoGo();save();tab='jadual';render();toast('Jadual dijana')
+  S.set.genAt=Date.now();S.go=autoGo();save();tab='jadual';render();toast('Jadual dijana')
 }
 function slot(m,side){const id=m[side],w=m.w;
   if(!id)return `<div class="s t"><span>${m.ph&&m.ph[side]?m.ph[side]:m.bye?'BYE':'Menunggu…'}</span></div>`;
@@ -863,6 +871,7 @@ function viewJadual(){
   let h=`${catSw()}<section class="glass hero${heroSt(hdData)}"><h1>${e(s.title)}</h1><p>${e(s.school)}</p>${imCap('hd')}<div class="chips"><span class="chip">${CATI[CAT]} ${CATN[CAT].toUpperCase()}</span>${s.date?`<span class="chip">📅 ${e(s.date)}</span>`:''}${s.venue?`<span class="chip">📍 ${e(s.venue)}</span>`:''}<span class="chip">${fmtText()}</span><span class="chip">${pts()?'Kiraan mata':grp()?'Kumpulan + kalah mati':'Kalah mati'}</span></div><div class="row noprint" style="margin-top:14px"><button class="btn sm" onclick="document.getElementById('hdf').click()">🖼️ ${hdData?'Tukar':'Muat naik'} gambar header</button>${hdData?'<button class="btn sm red" onclick="clearHd()">Buang gambar</button><button class="btn sm" onclick="imTg(\'hd\')">⚙️ Laras gambar</button>':''}<button class="btn sm pink" onclick="toggleFS()">⛶ Skrin penuh</button><input type="file" id="hdf" accept="image/*" hidden onchange="setHd(this.files[0]);this.value=''"></div></section>${imPanel('hd')}
   <div class="stats"><div class="glass stat"><b>${S.teams.length}</b><span>Kumpulan</span></div><div class="glass stat"><b>${S.teams.length*5}</b><span>Pelajar</span></div><div class="glass stat"><b>${done}/${all.length}</b><span>Perlawanan selesai</span></div><div class="glass stat"><b>${S.rounds?S.rounds.length:0}</b><span>Pusingan</span></div></div>`;
   if(!S.rounds)return h+`<div class="glass empty"><h2>Jadual belum dijana</h2><p>${S.teams.length<2?'Daftarkan sekurang-kurangnya 2 kumpulan dahulu.':`${S.teams.length} kumpulan sedia. Jana jadual untuk mula.`}</p>${S.teams.length>=2?'<p class="sub">Sistem pertandingan dan format perlawanan ditetapkan di tab Pendaftaran.</p>':''}<div class="row" style="justify-content:center"><button class="btn pink" onclick="go('daftar')">Daftar kumpulan</button><button class="btn" onclick="gen()" ${S.teams.length<2?'disabled':''}>Jana jadual</button></div></div>`;
+  h+=stageBanner();
   if(ch)h+=`<div class="glass champ"><i class="av lg xl">${logo(ch)}</i><p class="sub">Juara kejohanan ${CATN[CAT].toLowerCase()}</p><h2>🏆 ${nm(ch)}</h2><p class="sub">${tm(ch).members.filter(Boolean).map(e).join(', ')}</p><button class="btn sm pink noprint" style="margin-top:10px" onclick="showPodium()">🎖️ Lihat podium</button></div>`;
   h+=`<div class="row noprint" style="margin-bottom:10px"><button class="btn sm" onclick="print()">Cetak jadual</button>${canPush?'<span class="chip">🟢 Siaran langsung aktif</span>':''}<button class="btn sm ${S.set.noNx?'':'pink'}" onclick="toggleNx()">⚡ Sorot game seterusnya: ${S.set.noNx?'MATI':'HIDUP'}</button>${pm()?'':`<button class="btn sm ${rollOn()?'pink':''}" onclick="toggleRoll()">🔓 Akses awal peringkat seterusnya: ${rollOn()?'HIDUP':'MATI'}</button>`}</div>`;
   return h+swH()+bodyH()}
@@ -984,6 +993,52 @@ function chkCer(){
   if(!k)return;let seen=null;try{seen=localStorage.getItem(k)}catch(x){}
   if(seen)return;try{localStorage.setItem(k,'1')}catch(x){}
   setTimeout(()=>showPodium(true,pubMode&&tv?30000:0),500)}
+
+/* ===== PERINGATAN PERINGKAT: suku akhir / separuh akhir / final & tamat peringkat kumpulan ===== */
+function stageInfo(){
+  if(!S.rounds||pts())return [];
+  numM();const GR=grp()?gcount():0,R=S.rounds.length,out=[];
+  if(grp()){const gl=S.rounds.slice(0,GR).flat().filter(m=>!m.bye);if(gl.length&&gl.every(m=>m.w))out.push({key:'grp',kind:'grp'})}
+  for(let r=GR;r<R;r++){const n=rname(r);if(n!='SUKU AKHIR'&&n!='SEPARUH AKHIR'&&n!='FINAL')continue;
+    const all=S.rounds[r].filter(m=>!m.bye),rd=all.filter(m=>m.a&&m.b);if(rd.length)out.push({key:'st|'+n,kind:'ko',name:n,ms:rd,all})}
+  return out}
+function stageBanner(){
+  if(!S.rounds||pts()||champion())return '';
+  const st=stageInfo();if(!st.length)return '';
+  const g=st.find(x=>x.kind=='grp'),ko=st.filter(x=>x.kind=='ko').pop();
+  let h='<div class="stgb noprint">';
+  if(g)h+='<span>✅ Semua perlawanan peringkat kumpulan telah selesai</span>';
+  if(ko)h+=`<span>🔔 Kini peringkat <b>${ko.name}</b></span><small>${ko.all.filter(m=>m.w).length}/${ko.all.length} selesai${ko.ms.some(m=>!m.w)?' · '+ko.ms.filter(m=>!m.w).length+' perlawanan sedia bermula':''}</small>`;
+  return h+'</div>'}
+function stgBeep(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A(),t=c.currentTime;[660,880,1100].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+i*.18);g.gain.exponentialRampToValueAtTime(.25,t+i*.18+.03);g.gain.exponentialRampToValueAtTime(.0001,t+i*.18+.16);o.connect(g);g.connect(c.destination);o.start(t+i*.18);o.stop(t+i*.18+.18)});setTimeout(()=>{try{c.close()}catch(x){}},1200)}catch(x){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}
+let stgEl=null,stgQ=[];
+function stgShow(){
+  if(stgEl||!stgQ.length)return;
+  if(document.querySelector('.ov,.cer')){setTimeout(stgShow,2500);return}
+  const a=stgQ.shift(),d=document.createElement('div');d.className='ov';d.style.zIndex=9999;stgEl=d;
+  const close=()=>{if(!stgEl)return;d.remove();stgEl=null;setTimeout(stgShow,300)};
+  d.innerHTML=`<div class="glass pad dlg stga"><div class="bell">🔔</div><h2>${a.title}</h2><p class="sub" style="margin:0">${a.cat}</p><ul>${a.lines.map(x=>'<li>'+x+'</li>').join('')}</ul><button class="btn pink" data-x="1">✔ Faham</button></div>`;
+  d.onclick=ev=>{if(ev.target.dataset&&ev.target.dataset.x)close()};
+  document.body.appendChild(d);stgBeep();
+  if(pubMode&&tv)setTimeout(close,25000)}
+function chkStg(){
+  if(!role&&!pubMode)return;
+  CATS.forEach(c=>{const bak=CAT;CAT=c;let a=null;
+    try{a=inV(()=>{
+      const st=stageInfo();if(!st.length)return null;
+      const base='mlbb_stg|'+CAT+'|'+(S.set.title||'')+'|'+(S.set.genAt||0)+'|',un=[];
+      st.forEach(x=>{let seen=null;try{seen=localStorage.getItem(base+x.key)}catch(e){}if(!seen)un.push(x)});
+      if(!un.length)return null;
+      un.forEach(x=>{try{localStorage.setItem(base+x.key,'1')}catch(e){}});
+      const g=un.find(x=>x.kind=='grp'),ko=un.filter(x=>x.kind=='ko').pop(),lines=[];
+      if(g)lines.push('✅ Semua perlawanan <b>peringkat kumpulan</b> telah selesai.');
+      if(ko){lines.push('🔥 Peringkat <b>'+ko.name+'</b> sudah bermula.');ko.ms.filter(m=>!m.w).forEach(m=>lines.push('P'+m.n+': '+nm(m.a)+' <b>vs</b> '+nm(m.b)))}
+      else if(g){const nx=S.rounds[gcount()];if(nx)lines.push('Seterusnya: peringkat <b>'+rname(gcount())+'</b>.')}
+      return {title:g&&!ko?'PERINGKAT KUMPULAN SELESAI':g?'PERINGKAT KUMPULAN SELESAI':ko.name+' BERMULA',cat:CATI[CAT]+' '+CATN[CAT],lines}})}
+    catch(x){console.error('chkStg',x)}
+    CAT=bak;
+    if(a){if(a.title=='PERINGKAT KUMPULAN SELESAI'&&a.lines.some(l=>l.includes('sudah bermula')))a.title='PERINGKAT KUMPULAN SELESAI · KALAH MATI BERMULA';stgQ.push(a)}});
+  if(stgQ.length)setTimeout(stgShow,400)}
 /* --- Mod TV --- */
 const TVDW={n:15,tb:22,br:34,rs:20,pod:26,wait:10,st:14,tm:26,g:10,ld:14},dwOf=s=>TVDW[s.replace(/\d+$/,'')]||15;
 function tvList(){
@@ -1238,6 +1293,7 @@ function viewPub(){
   const s=S.set;let h=`${(role||canPush||!dbh)?'<button class="btn sm noprint" style="margin-bottom:10px" onclick="location.hash=\'\'">← Keluar paparan</button>':''}<button class="btn sm noprint" style="margin:0 0 10px 6px" onclick="tvEnter()">🎬 Mod TV</button><section class="glass hero${heroSt((pubData&&pubData.hd)||hdData)}"><h1>${e(s.title)}</h1><p>${e(s.school)}${s.date?' · '+e(s.date):''}${s.venue?' · '+e(s.venue):''}</p>${imCap('hd')}</section>${catSw()}`;
   if(!S.rounds)return h+`<div class="glass empty"><h2>Jadual ${CATN[CAT]} belum dijana</h2><p>${S.teams.length} kumpulan berdaftar.</p></div>`;
   const ch=champion();
+  h+=stageBanner();
   if(ch)h+=`<div class="glass champ"><i class="av lg xl">${logo(ch)}</i><p class="sub">Juara kejohanan ${CATN[CAT].toLowerCase()}</p><h2>🏆 ${nm(ch)}</h2><button class="btn sm pink noprint" style="margin-top:10px" onclick="showPodium()">🎖️ Lihat podium</button></div>`;
   h+=swH();
   return h+bodyH()+'<p class="sub" style="text-align:center">Dikemas kini secara automatik</p>'}
@@ -1270,7 +1326,7 @@ function viewSah(){
   if(!S.rounds)return catSw()+`<div class="glass empty"><h2>Tiada perlawanan ${CATN[CAT]}</h2><p>Jana jadual dahulu untuk mengesahkan keputusan.</p><button class="btn" onclick="go('jadual')">Ke jadual</button></div>`;
   const ch=champion();let h=catSw()+`<h2>Pengesahan keputusan ${CATI[CAT]} ${CATN[CAT]}</h2><p class="sub">${pts()||grp()?'Pilih kumpulan yang menang dan masukkan skor game. '+(grp()?'Kedudukan kumpulan dan bracket':'Mata dan kedudukan')+' dikemas kini automatik.':'Pilih kumpulan yang menang. Kumpulan itu akan mara ke pusingan seterusnya.'}</p>`;
   if(ch)h+=`<div class="glass champ"><h2>🏆 ${nm(ch)}</h2><p class="sub">Juara kejohanan ${CATN[CAT].toLowerCase()}</p><button class="btn sm pink noprint" style="margin-top:10px" onclick="showPodium()">🎖️ Lihat podium</button></div>`;
-  numM();
+  h+=stageBanner();numM();
   const gt=gateInfo();
   if(gt)h+=`<div class="glass gate"><h2>✅ ${rname(gt.from)} selesai</h2><p class="sub">${gt.cnt} perlawanan ${rname(gt.to)} menunggu pengesahan anda. Selepas disahkan, perlawanan itu disorot untuk semua orang dan senarai pengesahan bertukar kepada pusingan ini.</p><button class="btn pink" onclick="startRound()">▶ Mulakan ${rname(gt.to)}</button></div>`;
   const rl=S.rounds.flat().filter(rdy),any=rl.length>0,cr=any?Math.min(...rl.map(m=>m.r)):-1;
@@ -1568,7 +1624,7 @@ function liveSetH(){const s=S.set,ok=!!(s.liveUrl&&ytEmbed(s.liveUrl));
 function go(t){if(t=='out')return setRole('');tab=t;render();scrollTo(0,0)}
 let rErr=0;
 function render(){if(inLive()&&liveRendered&&liveRendered===liveSig())return;document.body.classList.toggle('tv',pubMode&&tv);
-  try{render0();chkCer();if(pubMode&&tv)tvPost();rErr=0}
+  try{render0();chkCer();chkStg();if(pubMode&&tv)tvPost();rErr=0}
   catch(x){console.error('render:',x);
     /* Mod TV: jangan beku pada slaid yang gagal; langkau ke slaid seterusnya dan cuba lagi */
     if(pubMode&&tv){if(rErr++<8)setTimeout(()=>{if(pubMode&&tv){try{tvStep(1);tvEl=0;tvSched();render()}catch(y){}}},1500)}
